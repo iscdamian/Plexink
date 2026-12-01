@@ -41,6 +41,18 @@ docker compose up -d --build
 
 All ports are configurable in `.env` and chosen not to collide with other local stacks. The compose project is `plexink`, with its own networks and volumes.
 
+### Access from other devices on the LAN
+
+In `.env`, with `192.168.1.50` standing in for this host's LAN IP:
+
+```bash
+WEB_BIND=192.168.1.50                    # MAILPIT_BIND too, to read dev emails from another PC
+PUBLIC_FRONTEND_URL=http://192.168.1.50:8180
+ALLOWED_ORIGINS=http://192.168.1.50:8180,http://localhost:5174
+```
+
+Then `docker compose up -d` and open `http://192.168.1.50:8180` (also from this host; `localhost:8180` stops answering). Docker-published ports bypass ufw, so the bind address is what limits exposure: avoid `0.0.0.0`. If the LAN IP changes, update `.env`. With `DEV_SIGN_IN=true`, anyone who can reach the app can sign in as any email.
+
 ## Develop without rebuilding images
 
 ```bash
