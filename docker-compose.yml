@@ -1,0 +1,130 @@
+# PlexInk — local development / single-host stack. Fully separate from any other stack on this host.
+#   cp .env.example .env   (fill secrets)   then:  docker compose up -d --build
+#   App:      http://localhost:8180        Mailpit: http://localhost:8026
+#   MinIO:    http://localhost:9101        Postgres: localhost:5433 (dev only)
+# In production put a TLS reverse proxy (e.g. an existing Caddy) in front of WEB_PORT.
+
+name: plexink
+
+x-backend-build: &backend-build
+  context: ./backend
+  args:
+    NUGET_SOURCE: ${NUGET_SOURCE:-}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+    image: plexink-frontend:local
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8180}:8080"
+    networks: [edge]
+    logging: *logging
+
+  api:
+    build:
+      <<: *backend-build
+      target: api
+    image: plexink-api:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_CONNECTION_STRING: Host=postgres;Port=5432;Database=${POSTGRES_DATABASE:-plexink};Username=${POSTGRES_USERNAME:-plexink};Password=${POSTGRES_PASSWORD}
+      STORAGE_ENDPOINT: http://minio:9000
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      mailpit:
+        condition: service_started
+        required: false
+    networks: [edge, backend]
+    logging: *logging
+
+  worker:
+    build:
+      <<: *backend-build
+      target: worker
+    image: plexink-worker:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_CONNECTION_STRING: Host=postgres;Port=5432;Database=${POSTGRES_DATABASE:-plexink};Username=${POSTGRES_USERNAME:-plexink};Password=${POSTGRES_PASSWORD}
+      STORAGE_ENDPOINT: http://minio:9000
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      MIGRATE_ON_STARTUP: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [backend]
+    logging: *logging
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE:-plexink}
+      POSTGRES_USER: ${POSTGRES_USERNAME:-plexink}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+    logging: *logging
+
+  minio:
+    image: ${MINIO_IMAGE:-cgr.dev/chainguard/minio:latest}
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${STORAGE_ACCESS_KEY:?Set STORAGE_ACCESS_KEY in .env}
+      MINIO_ROOT_PASSWORD: ${STORAGE_SECRET_KEY:?Set STORAGE_SECRET_KEY in .env}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9100}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9101}:9001"
+    networks: [backend]
+    logging: *logging
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1026}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8026}:8025"
+    networks: [backend]
+    logging: *logging
+
+networks:
+  edge:
+  backend:
+
+volumes:
+  postgres-data:
+  minio-data:

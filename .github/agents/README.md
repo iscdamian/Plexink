@@ -1,0 +1,36 @@
+# Copilot custom agents
+
+A dev-focused subset of [The Agency](https://github.com/msitarzewski/agency-agents) agents for working on PlexInk
+(React + .NET + Postgres + Docker). Use them from Copilot, e.g. "Use the Reality Checker agent to verify the booking flow".
+
+| Agent | Use for |
+| --- | --- |
+| frontend-developer, ui-designer, ux-architect, accessibility-auditor | React/Tailwind screens, mobile UX, a11y |
+| backend-architect, database-optimizer, api-tester | Minimal API, EF Core/Postgres, contract tests |
+| devops-automator | Docker Compose, CI, deployment |
+| code-reviewer, minimal-change-engineer, appsec-engineer | Reviews, surgical fixes, security |
+| reality-checker, sprint-prioritizer | Release readiness, MVP scoping |
+
+Copied unmodified from the upstream repository. MIT License, Copyright (c) 2025 AgentLand Contributors:
+
+> MIT License
+> 
+> Copyright (c) 2025 AgentLand Contributors
+> 
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+> 
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+> 
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.

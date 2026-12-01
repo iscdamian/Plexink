@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+bin/
+obj/
+.data/
+node_modules/
+dist/
+coverage/
+TestResults/
+*.user
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log

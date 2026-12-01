@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PlexInk.Api/PlexInk.Api.csproj" />
+    <Project Path="src/PlexInk.Core/PlexInk.Core.csproj" />
+    <Project Path="src/PlexInk.Worker/PlexInk.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PlexInk.Tests/PlexInk.Tests.csproj" />
+  </Folder>
+</Solution>
